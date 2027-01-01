@@ -4,7 +4,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from sales import REQUIRED, discount_bands, discount_cap, forecast, load, monthly, prepare, rfm
+from sales import REQUIRED, discount_bands, discount_cap, forecast, load, monthly, prepare, rfm, simulate
 
 st.set_page_config(page_title="SalesPulse · Sales Analytics", page_icon="📊", layout="wide")
 
@@ -50,6 +50,11 @@ def sample():
     return load()
 
 
+@st.cache_data(show_spinner="Building the simulated years...")
+def extended(growth):
+    return simulate(load(), end=2026, growth=growth)
+
+
 def cards(items):
     st.markdown('<div class="cards">' + "".join(
         f'<div class="card" style="--c:{c}"><div class="label">{html.escape(a)}</div>'
@@ -83,7 +88,15 @@ with st.sidebar:
     st.header("🗂️ Data")
     upload = st.file_uploader("Use your own sales (CSV)", type="csv",
                               help="Needs these columns: " + ", ".join(REQUIRED))
-    data = sample()
+    mode = st.radio("Sample data", ["Extended to 2026 (simulated)", "Original 2014–2017"],
+                    disabled=upload is not None)
+    simulated = mode.startswith("Extended") and upload is None
+    if simulated:
+        growth = st.slider("Assumed yearly order growth (%)", -5, 15, 6,
+                           help="Used only to create the simulated years.") / 100
+        data = extended(growth)
+    else:
+        data = sample()
     if upload:
         try:
             data = prepare(pd.read_csv(upload, encoding="latin1"))
@@ -99,13 +112,21 @@ for column, values in chosen.items():
         scope = scope[scope[column].isin(values)]
 view = scope[scope["Year"].isin(years)] if years else scope
 
+period = ("2014–2017 sample + 2018–2026 simulated" if simulated
+          else f"{data['Year'].min()}–{data['Year'].max()}")
+
 st.markdown(f"""
 <div class="hero">
-  <div class="pill">● {len(data):,} order lines · {data['Year'].min()}–{data['Year'].max()}</div>
+  <div class="pill">● {len(data):,} order lines · {period}</div>
   <h1>Where the <em class="grad">profit</em> really comes from</h1>
   <p>Sales, margins, discounts, customers and a 12-month forecast in one place.</p>
 </div>
 """, unsafe_allow_html=True)
+
+if simulated:
+    st.info("**2018 to 2026 are simulated** from the ordering patterns of the 2014–2017 sample, with "
+            f"{growth:.0%} yearly order growth. They are not real sales. Choose **Original 2014–2017** "
+            "in the sidebar to see the sample data alone.")
 
 if view.empty:
     st.warning("No orders match these filters.")
@@ -140,6 +161,10 @@ with tabs[0]:
                                 line=dict(color=ORANGE, width=3)),
                      go.Scatter(x=trend.index, y=trend["Profit"], name="Profit", line=dict(color=GREEN, width=3))])
     st.subheader("Monthly sales and profit")
+    if simulated and len(trend) and trend.index.max().year >= 2018:
+        fig.add_vrect(x0=max(trend.index.min(), pd.Timestamp("2018-01-01")), x1=trend.index.max(),
+                      fillcolor="rgba(167,139,250,.10)", line_width=0, annotation_text="Simulated",
+                      annotation_position="top left")
     style(fig, 380)
     left, right = st.columns(2)
     with left:
@@ -245,4 +270,4 @@ with tabs[6]:
 
 st.markdown('<div class="footer">Built by <b>Ojas Savkar</b> · '
             '<a href="https://github.com/Ojas4git/sales-analysis-dashboard">Source on GitHub</a><br>'
-            'Default data: Superstore, a fictional sample dataset.</div>', unsafe_allow_html=True)
+            'Data: Superstore, a fictional sample dataset (2014–2017). Later years are simulated.</div>', unsafe_allow_html=True)

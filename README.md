@@ -17,7 +17,18 @@
 
 ---
 
+## Data
+
+| Years | Source |
+|---|---|
+| 2014–2017 | Superstore, a fictional sample dataset |
+| 2018–2026 | **Simulated** by `simulate()` in `sales.py` |
+
+Each simulated month draws whole orders from the same month of the sample years, with an assumed 6% yearly order growth (adjustable in the app). Prices, discounts and margins are copied unchanged, so the simulated years add no new evidence. Choose **Original 2014–2017** in the sidebar to leave them out.
+
 ## Key findings
+
+These come from the original 2014–2017 data only.
 
 | Finding | Figure |
 |---|---:|
@@ -38,6 +49,7 @@
 | Products | Best and worst products and sales concentration |
 | Customers | Recency, frequency and spend groups with downloads |
 | Forecast | Holt-Winters against a seasonal baseline |
+| Data range | Sample years, or extended to 2026 with simulated orders |
 | Your data | Upload a CSV with the same columns |
 
 ## Run locally
@@ -63,7 +75,7 @@ streamlit run app.py
 
 ## Limitations
 
-- Superstore is a fictional sample dataset ending in 2017.
+- Superstore is a fictional sample dataset; years after 2017 are simulated.
 - The discount simulator restates past orders; it does not predict how customers would respond.
 - The forecast has about 18% monthly error on the last year of data.
 

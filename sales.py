@@ -32,6 +32,41 @@ def load():
     return prepare(pd.read_csv(DATA, encoding="latin1"))
 
 
+def simulate(df, end=2026, growth=0.06, seed=42):
+    """Add made-up years after the real data, up to `end`.
+
+    Each new month draws whole orders, with replacement, from the same calendar month of earlier
+    years. The number of orders grows by `growth` a year from the last real year. Prices, discounts
+    and margins are copied unchanged. Rows added here are marked Simulated.
+    """
+    real = df.assign(Simulated=False)
+    last = int(df["Year"].max())
+    if end <= last:
+        return real
+    rng = np.random.default_rng(seed)
+    orders = df.groupby("Order ID")["Order Date"].first()
+    rows = df.groupby("Order ID").indices
+    parts = [real]
+    for year in range(last + 1, end + 1):
+        for month in range(1, 13):
+            pool = orders[orders.dt.month == month]
+            base = int(((pool.dt.year == last)).sum())
+            count = int(round(base * (1 + growth) ** (year - last)))
+            if not count:
+                continue
+            picked = pool.index[rng.integers(0, len(pool), count)]
+            positions = [rows[order] for order in picked]
+            new = df.iloc[np.concatenate(positions)].copy()
+            sizes = [len(p) for p in positions]
+            new["Order ID"] = np.repeat([f"SIM-{year}-{month:02d}-{n:05d}" for n in range(count)], sizes)
+            days = np.minimum(new["Order Date"].dt.day, pd.Timestamp(year, month, 1).days_in_month)
+            new["Order Date"] = pd.to_datetime({"year": year, "month": month, "day": days})
+            new["Year"] = year
+            new["Simulated"] = True
+            parts.append(new)
+    return pd.concat(parts, ignore_index=True)
+
+
 def discount_bands(df):
     bands = pd.cut(df["Discount"], [-0.001, 0, 0.1, 0.2, 0.3, 0.5, 1],
                    labels=["None", "1-10%", "11-20%", "21-30%", "31-50%", "Over 50%"])
