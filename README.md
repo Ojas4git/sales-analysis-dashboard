@@ -1,51 +1,73 @@
-# 📊 Sales Analysis Dashboard
+<div align="center">
 
-## 🌐 Live Demo
+# 📊 SalesPulse
 
-👉 https://ds-sales-analysis-dashboard.streamlit.app
+**Sales and profitability analytics dashboard**
 
----
+### [🚀 Open the live app](https://ds-sales-analysis-dashboard.streamlit.app)
 
-## 📌 Project Overview
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![pandas](https://img.shields.io/badge/pandas-150458?style=flat-square&logo=pandas&logoColor=white)
+![Plotly](https://img.shields.io/badge/Plotly-3F4F75?style=flat-square&logo=plotly&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)
 
-This project is an interactive sales dashboard built using Python and Streamlit. It provides insights into sales performance, profit trends, and regional distribution.
+<img src="salespulse-preview.png" alt="SalesPulse overview with sales and profit trend" width="800">
 
----
-
-## 🚀 Features
-
-* Displays key business metrics (Sales, Profit, Orders)
-* Visualizes sales by category
-* Shows monthly sales trends
-* Highlights top-performing products
-* Region-wise sales analysis
+</div>
 
 ---
 
-## 🛠️ Tech Stack
+## Key findings
 
-* Python
-* Pandas
-* Matplotlib
-* Streamlit
+| Finding | Figure |
+|---|---:|
+| Total sales and profit, 2014–2017 | $2.30M and $286K (12.5% margin) |
+| Sales growth, 2017 on 2016 | +20.4% |
+| Loss on order lines discounted above 20% | about $135K |
+| Largest loss-making sub-category | Tables, −$17.7K |
+| Share of products making 80% of sales | about 23% |
 
----
+## Features
 
-## 📊 Key Insights
+| Feature | Description |
+|---|---|
+| Filters | Year, region, segment and category |
+| Overview | Monthly trend, sub-category profit, category by region |
+| Discounts | Margin by discount level and a discount cap simulator |
+| Geography | US state map of sales or profit |
+| Products | Best and worst products and sales concentration |
+| Customers | Recency, frequency and spend groups with downloads |
+| Forecast | Holt-Winters against a seasonal baseline |
+| Your data | Upload a CSV with the same columns |
 
-* Technology category generates the highest sales
-* West region contributes the most revenue
-* Sales show seasonal trends over time
-* Few products contribute heavily to total sales
+## Run locally
 
----
+```bash
+git clone https://github.com/Ojas4git/sales-analysis-dashboard.git
+cd sales-analysis-dashboard
+pip install -r requirements.txt
+streamlit run app.py
+```
 
-## 💡 Conclusion
+## Project structure
 
-This dashboard helps in understanding business performance and supports data-driven decision making.
+```text
+├── .streamlit/config.toml
+├── app.py
+├── sales.py
+├── Sample - Superstore.csv
+├── E-Commerce_sales_analysis.ipynb
+├── requirements.txt
+└── README.md
+```
 
----
+## Limitations
 
-## 💼 Author
+- Superstore is a fictional sample dataset ending in 2017.
+- The discount simulator restates past orders; it does not predict how customers would respond.
+- The forecast has about 18% monthly error on the last year of data.
 
-Built as part of a Data Science portfolio 🚀
+## Author
+
+**Ojas Savkar**
+[GitHub](https://github.com/Ojas4git)
